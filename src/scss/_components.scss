@@ -1,0 +1,288 @@
+@use "selectors" as *;
+@use "mixins" as *;
+
+// ---- Global nav (history buttons, search, profile) ----
+// Spotify's button and input rules set background-color with higher specificity, so the
+// translucent fill needs !important to win. The sheen and rim come from the glass mixin.
+#{$nav-icon-button},
+#{$search-input},
+#{$search-input}:hover,
+#{$search-input}:focus {
+  @include glass(thin, pill, false, false);
+  background-color: var(--glass-fill-thin) !important;
+  transition: background-color var(--glass-fast) var(--glass-ease);
+}
+
+#{$search-input}:focus {
+  background-color: var(--glass-fill-regular) !important;
+}
+
+// ---- Spotify's surface colours ----
+// Spotify paints page bodies, list rows and panel boxes with these variables. Inside the glass they are
+// transparent, so a new page or row is clear on its first frame (opaque.ts only catches what is left).
+// Sticky bands that relied on them are tinted in on scroll instead (.glass-sticky, set by opaque.ts).
+#{$content-root},
+#{$panel-root} {
+  --background-base: transparent;
+  --background-elevated-base: transparent;
+}
+
+// The queue's "Now playing" group keeps a light box, as other grouped content does.
+#{$queue-panel} {
+  --background-elevated-base: var(--glass-hover);
+}
+
+// ---- Main view content ----
+#{$page-bodies},
+.main-view-container__scroll-node-child {
+  background: transparent !important;
+}
+
+#{$track-row} {
+  border-radius: var(--glass-radius-sm);
+  transition: background-color var(--glass-fast) var(--glass-ease);
+
+  &:hover {
+    background-color: var(--glass-hover) !important;
+  }
+}
+
+// ---- Cards ----
+// Cards (Home shelves, search results) have no box at rest, as in Spotify, because a box around each
+// made cards with longer titles taller than their neighbours. Spotify draws a solid dark surface on
+// hover (the card's ::after); swap it for the theme's soft hover tint.
+// Only while hovered or focused: Spotify toggles this surface's colour, so overriding it unconditionally
+// would draw a box around every card at rest.
+#{$card}:hover::after,
+#{$card}:focus-within::after {
+  background-color: var(--glass-hover) !important;
+}
+
+// The dark fade at a carousel's right edge reads as a smudge on glass; the shelf's arrow buttons already
+// show that it scrolls.
+#{$shelf-edge-fade} {
+  background-image: none !important;
+}
+
+// ---- Right sidebar ----
+#{$npv-section} {
+  @include glass-flat(thin, md);
+  // opaque.ts marks these (solid "elevated" boxes in the sidebar) as .glass-clear; the card fill must win.
+  background: var(--glass-sheen), var(--glass-fill-thin) !important;
+}
+
+// ---- Scrollbars ----
+#{$scroll-handle} {
+  background: rgba(var(--glass-edge-rgb), 0.28) !important;
+  border-radius: var(--glass-radius-pill) !important;
+  transition: background-color var(--glass-fast) var(--glass-ease);
+
+  &:hover {
+    background: rgba(var(--glass-edge-rgb), 0.5) !important;
+  }
+}
+
+// ---- Overlays: context menus, popovers, modals use the thick material ----
+#{$modal},
+#{$context-menu},
+#{$popover-layer} [role="dialog"],
+#{$popover-layer} [role="tooltip"] {
+  @include glass(thick, md);
+}
+
+#{$modal} {
+  @include glass(thick, lg);
+}
+
+// The dialog's form panel would cover the glass with a solid box of the same size.
+#{$modal-content} {
+  background-color: transparent !important;
+}
+
+// Wrappers inside the menu container (the glass is on #context-menu itself).
+#{$context-menu-wrapper} {
+  background-color: transparent !important;
+}
+
+// No glass on the container while it is empty (its rim and shadow would draw a dot) or when it holds a
+// tooltip: Spotify fades the tooltip in, so the glass goes on the tooltip itself and fades with it.
+#{$context-menu-bare} {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#{$tooltip} {
+  @include glass(thick, sm);
+  // Small text over anything: a denser tint than menus.
+  background: var(--glass-sheen), rgba(var(--glass-tint-rgb), 0.8);
+}
+
+#{$sort-view-box} {
+  background-color: var(--glass-hover) !important;
+}
+
+// The line then runs up to each circle, which keeps its own fill (it is the radio control).
+#{$zoom-step} {
+  background-color: transparent !important;
+}
+
+#{$select} {
+  background-color: var(--glass-fill-thin) !important;
+  border: var(--glass-rim);
+}
+
+// Panel title bar: keep Spotify's scroll-in fill (it covers the cards scrolling underneath) but in the
+// sticky-bar tint the top bar uses, with the panel's corners and without the drop shadow, which stuck out
+// past the panel's edge. !important beats the animation's shadow.
+#{$npv-header} {
+  --background-base: rgba(var(--glass-tint-rgb), 0.96);
+  box-shadow: none !important;
+  border-radius: var(--glass-radius-lg) var(--glass-radius-lg) 0 0;
+}
+
+// Page headers: one colour layer, dissolving into the glass like the photo headers do. With Spotify's second
+// layer below it there is always a join to see, on every page type.
+#{$header-layers} {
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+
+#{$page-washes} {
+  opacity: 0 !important;
+}
+
+// Lyrics keep Spotify's solid track colour on purpose: Spotify picks the line colours (active, inactive,
+// passed) to contrast with exactly that colour, so fading it over the dark glass would lower their
+// contrast. Listed as intended in scripts/audit.mjs.
+
+// Top-level menus: the glass is on #context-menu; Spotify's inner list must not cover it, directly inside or
+// within a wrapper (account and Sort menus). A second layer of glass on top makes those flat and dark.
+#context-menu [role="menu"]:not(#{$submenu} [role="menu"]) {
+  background: transparent !important;
+  border-radius: inherit;
+  box-shadow: none !important;
+}
+
+// Submenus: the glass goes on Spotify's popover wrapper (it also holds the search field) and the list
+// inside it is cleared, as for top-level menus. Without this, the solid wrapper framed a glass list.
+#{$submenu} {
+  @include glass(thick, md);
+  background: var(--glass-sheen), var(--glass-fill-submenu) !important;
+  // Spotify's drop-shadow filter would also show through the translucent fill and darken it; the glass has its
+  // own shadow.
+  filter: none !important;
+  overflow: hidden;
+
+  [role="menu"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+}
+
+// Any other menu that opens without a wrapper of ours: the list itself is the glass.
+[role="menu"]:not(#context-menu [role="menu"]):not(#{$submenu} [role="menu"]) {
+  @include glass(thick, md);
+  background: var(--glass-sheen), var(--glass-fill-submenu);
+  overflow: hidden;
+}
+
+[role="menuitem"] {
+  border-radius: var(--glass-radius-sm) !important;
+}
+
+// Marked by src/ts/opaque.ts: solid bands Spotify paints under hashed class names.
+.glass-clear {
+  background-color: transparent !important;
+}
+
+// Colour washes: Spotify ends them on --background-base, which is transparent inside the glass, so their
+// solid colour would stop in a hard line. Fade them out instead (same treatment as below).
+#{$colour-washes},
+.glass-clear-image {
+  background-image: none !important;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+
+// Sticky bands marked by opaque.ts: clear at rest, tinted in over the first 64px of scrolling (the content
+// then passes under them), as Spotify does with its own scroll-driven animations. The id keeps this above
+// Spotify's class; the animation overrides it while it runs.
+#main-view .glass-sticky,
+#{$right-sidebar} .glass-sticky {
+  background-color: transparent;
+}
+
+@supports (animation-timeline: scroll()) {
+  #main-view .glass-sticky,
+  #{$right-sidebar} .glass-sticky {
+    animation: glass-sticky-in linear both;
+    animation-timeline: scroll(nearest);
+    animation-range: 0 64px;
+  }
+}
+
+@keyframes glass-sticky-in {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: rgba(var(--glass-tint-rgb), 0.96);
+  }
+}
+
+.glass-soft {
+  background: var(--glass-fill-thin) !important;
+  border-radius: var(--glass-radius-md);
+}
+
+// Now-playing sidebar: Spotify lays dark gradients over the canvas/cover area (and behind the track
+// title). They end abruptly and read as a second backdrop inside the glass, so they are removed.
+// Spotify also lays decorative dark gradients (pseudo-elements without a stable name) over the cover and
+// behind the title. They fade to Spotify's solid colour and end in a hard line across the panel, so any
+// gradient on a pseudo-element inside the panel is removed.
+#{$npv-panel} *::before,
+#{$npv-panel} *::after {
+  background-image: none !important;
+}
+
+#{$npv-visuals} {
+  &::before,
+  &::after {
+    display: none !important;
+  }
+}
+
+// Headers that Spotify tints with the artist/playlist colour end in a hard edge and, on scroll,
+// turn into a solid slab. Drop the solid wash and let the photo dissolve into the glass over most of
+// its height. Pure CSS (no script) so the fade is there from the first frame; the wrapper is the
+// element holding the photo layers, recognised by their inline background-image.
+// Spotify 1.3.4 added a full-height layer of the artist's colour (70% opaque) behind the page. It lies over
+// the content and dims it, and the photo fade above already supplies the colour, so it is cleared.
+#{$overscroll} {
+  background: transparent !important;
+}
+
+// .glass-hero is set by src/ts/sticky.ts (see there for why this is not a :has() selector).
+.glass-hero {
+  -webkit-mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.85) 22%, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0.18) 80%, transparent 100%);
+  mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.85) 22%, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0.18) 80%, transparent 100%);
+
+  > *::after {
+    background: none !important;
+  }
+}
+
+// Playlist/album headers: one empty absolute layer holds the colour and its own fade (as of Spotify
+// 1.3.4; earlier builds had a separate band and wash). Its opacity is lowered so the page colour
+// does not overpower the glass. Artist pages have no such layer: their header's first child holds
+// the title, hence :empty in the selector.
+#{$entity-band} {
+  opacity: 0.7;
+}

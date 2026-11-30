@@ -1,0 +1,78 @@
+@use "selectors" as *;
+@use "mixins" as *;
+
+// Page chrome becomes transparent; the main panels become glass.
+html,
+body {
+  background: transparent !important;
+}
+
+// #main is left alone: Spotify gives it z-index 0 so the dialogs it portals into <body> (react-modal
+// overlays have no z-index of their own) paint above the app. Raising it can cover those dialogs.
+// The backdrop sits below instead (z-index -1, see _backdrop.scss).
+
+#{$top-container},
+#{$global-nav},
+#{$nav-bar} nav > *,
+#{$library} > *,
+#{$right-sidebar} > *,
+#{$npv-root},
+#{$npv-root}::before {
+  @include clear;
+}
+
+// Left library rail
+#{$nav-bar} {
+  @include clear;
+}
+
+#{$library} {
+  @include glass-panel(regular, lg);
+}
+
+// Main view
+#{$main-view} {
+  @include glass-panel(regular, lg);
+}
+
+// The expanded library (and expanded panels) lie over the main view. Spotify's solid panels hid it; glass
+// panels would show the page through the library's grid, so the covered (inert, unusable) view is hidden.
+// Opacity, not visibility: a page title sets itself visible, which shows through a hidden ancestor.
+#{$main-view-covered} {
+  opacity: 0;
+}
+
+// Right sidebar
+#{$right-sidebar} {
+  @include glass-panel(regular, lg);
+}
+
+// Now-playing bar: the outer bar is clear, the inner aside is the floating glass bar.
+#{$now-playing-bar} {
+  @include clear;
+}
+
+#{$now-playing} {
+  @include glass-panel(regular, lg);
+  overflow: visible; // keep tooltips and the volume slider from being clipped
+}
+
+// Sticky bars (top bar, pinned track-list header) sit over scrolling rows. Backdrop blur does not
+// reach those rows in Spotify's compositor setup, so these bars use a mostly opaque tint instead.
+// Spotify fades the top bar background in with scroll, so it fades in here too.
+// Sticky bars sit over scrolling rows. Backdrop blur does not reach those rows in Spotify's
+// compositor setup, so they use a mostly opaque tint. Spotify fades the top bar background in
+// with scroll; sticky.ts marks the track-list header as .glass-stuck once it is pinned.
+#{$top-bar-bg} {
+  background: rgba(var(--glass-tint-rgb), 0.96) !important;
+  border: 0;
+}
+
+#{$track-header} {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(var(--glass-edge-rgb), 0.12);
+
+  &.glass-stuck {
+    background: rgba(var(--glass-tint-rgb), 0.96) !important;
+  }
+}

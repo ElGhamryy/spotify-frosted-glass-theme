@@ -1,0 +1,105 @@
+// Every Spotify class name, id or attribute the theme touches lives here. When a Spotify update
+// breaks the theme, this is the only file to fix. The values the scripts use are published to them as
+// CSS variables (see _backdrop.scss), so they never repeat a selector.
+//
+// Spotify 1.3.x hashes almost every class name and the hashes change between releases, so these use
+// only what has survived: ids, data-testid / role / data-encore-id attributes, a few semantic class
+// names, and document structure. Verified against the live DOM (see docs/selectors.md).
+
+// Shell
+$top-container:   ".Root > div:first-child";
+$global-nav:      "#global-nav-bar";
+$nav-bar:         "#Desktop_LeftSidebar_Id";
+$library:         "#Desktop_LeftSidebar_Id .YourLibraryX";
+$library-header:  "#Desktop_LeftSidebar_Id .YourLibraryX > div:first-child";
+$main-view:       "#main-view";
+// Spotify makes the main view inert while the expanded library (or an expanded panel) covers it.
+$main-view-covered: "#main-view[inert]";
+$right-sidebar:   "#main-view + div > div:first-child";
+$now-playing-bar: ".Root > div:first-child > div:has(> [data-testid='now-playing-bar'])";
+$now-playing:     "[data-testid='now-playing-bar']";
+
+// Top bar inside the main view
+$top-bar-bg:      "[data-testid='topbar'] > div:first-child";
+
+// Global nav pieces: everything after the skip link and the history arrows is a pill.
+$search-input:    "#global-nav-bar form[role='search'] input";
+$nav-icon-button: "#global-nav-bar > :nth-child(n+3) button";
+
+// Overlays
+// Spotify 1.3.11 dropped the .GenericModal class: the dialog box is the overlay's role=dialog child, and the
+// box's own child (e.g. the Edit details form) paints a solid background.
+$modal:           ".GenericModal, .GenericModal__overlay > [role='dialog']";
+$modal-content:   ".GenericModal__overlay > [role='dialog'] > *";
+$popover-layer:   "#floating-ui-popover-layer";
+$context-menu:    "#context-menu";
+// Wrappers Spotify puts directly inside the menu container (e.g. the "next up" preview on the player bar),
+// each with its own solid background over the glass.
+$context-menu-wrapper: "#context-menu > :not([role='menu']):not(.main-contextMenu-tippy)";
+// Hover tooltips use the same container, which Spotify mounts empty and fills a moment later.
+$tooltip:         "#context-menu > .main-contextMenu-tippy";
+$context-menu-bare: "#context-menu:empty, #context-menu:has(> .main-contextMenu-tippy)";
+// The "View as" box inside the library's Sort menu.
+$sort-view-box:   "#sort-and-view-picker > ul > div";
+// Drop-downs on the Settings page.
+$select:          "select.main-dropDown-dropDown";
+// Settings → zoom level: each step (circle + percentage) is painted in the card's colour to hide the
+// connecting line behind it, a cut-out that shows as a box once the card is glass.
+$zoom-step:       ".x-settings-zoomRadioWrapper";
+// Submenus (Add to playlist, Move to folder, Share) open in an Encore popover that also holds the
+// "Find a playlist" field and paints its own solid background around the menu.
+$submenu:         "[data-encore-id='popover'][data-trigger='ContextMenuSubmenu']";
+
+// Content
+// Real track rows carry aria-rowindex; Home shelves use the same grid/row roles for their cells and must not match.
+$track-row:       "#main-view [role='grid'] [role='row'][aria-rowindex]";
+// 1.3.11 has a semantic class again; the old structural selector matched an unrelated grid first.
+$track-header:    ".main-trackList-trackListHeader";
+$card:            "[data-encore-id='card']";
+$scroll-handle:   ".os-scrollbar-handle";
+// Carousel shelves (Home, search) fade their right edge to near-black with a ::after gradient.
+$shelf-edge-fade: ".search-searchCategory-contentArea::after";
+$overscroll:      "[data-testid='overscroll-background']";
+// Home's colour wash (takes the colour of the hovered shortcut tile). Spotify ends it on --background-base,
+// transparent inside the glass, so it would stop in a hard line.
+$colour-washes:   ".main-home-homeHeader";
+// Page headers without a photo: the colour band and the overlay that darkens it towards its bottom edge.
+$header-layers:   ".main-entityHeader-backgroundColor";
+// The second layer of the page colour, under the action bar. It restarts bright where the header ends dark,
+// which draws a line across the page.
+$page-washes:     ".main-actionBarBackground-background, .playlist-playlist-actionBarBackground-background";
+// The colour layer is the header's empty absolute child; on artist pages the first child holds the title.
+$entity-band:     "[data-testid='entity-header'] > div:first-child:empty";
+// Spotify 1.3.10 dropped .NowPlayingView and the NPV_Panel_OpenDiv test id; the panel is now this aside,
+// whose ::before paints a solid full-size background.
+$npv-root:        "#Desktop_PanelContainer_Id";
+$npv-panel:       "#Desktop_PanelContainer_Id";
+// The cards below the cover (About the artist, Credits, On tour, Next in queue).
+$npv-section:     "#Desktop_PanelContainer_Id .main-nowPlayingView-section, #Desktop_PanelContainer_Id .main-nowPlayingView-panel section";
+$npv-visuals:     "[data-testid='track-visual-enhancement'], [data-testid='minimized-track-visual-enhancement']";
+// Sticky title bar of the panel. A scroll-driven animation fills it with --background-base and a drop shadow.
+$npv-header:      ".main-nowPlayingView-headerContainerV2";
+$page-bodies:     "[data-testid='playlist-page'], [data-testid='action-bar'], .playlist-playlist-playlistContent";
+// Containers whose content Spotify paints with its surface variables (--background-base,
+// --background-elevated-base). Redefining the variables here clears those surfaces from the first frame,
+// even where Spotify's rule is !important (What's New rows), without naming any hashed class.
+$content-root:    ".main-view-container__scroll-node-child";
+$panel-root:      "#Desktop_PanelContainer_Id";
+$queue-panel:     "#queue-panel";
+
+// Persistent glass surfaces. They get no live backdrop-filter (see _mixins.scss `glass`): src/ts/vibrancy.ts
+// reads this list from --glass-panels and clips a pre-saturated copy of the backdrop to their shapes.
+$vibrant-panels: (
+  $library,
+  $main-view,
+  $right-sidebar,
+  $now-playing,
+  $nav-icon-button,
+  $search-input
+);
+
+// Surfaces that must exist for the theme to be working; src/ts/health.ts warns if one is missing.
+$health: ($main-view, $library, $now-playing);
+
+// Our own elements (created in backdrop.ts)
+$backdrop:        ".glass-backdrop";
