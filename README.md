@@ -54,6 +54,19 @@ Node.js is only needed if you build the theme yourself.
 
 ## Install
 
+### From Marketplace
+
+With [Spicetify Marketplace](https://github.com/spicetify/marketplace) installed, open **Marketplace > Themes**, find **Glass** and click install. Pick a color scheme from the dropdown at the top of Marketplace.
+
+Marketplace only loads its themes while `current_theme` is `marketplace`. If you installed Glass with the script before, switch first:
+
+```bash
+spicetify config current_theme marketplace
+spicetify apply
+```
+
+### From this repository
+
 Download this repository (or a release), then run the installer from its folder.
 
 **Windows (PowerShell)**
@@ -80,7 +93,7 @@ spicetify apply
 
 ### Color schemes
 
-`dark` (default), `graphite` and `light`:
+`dark` (default), `graphite` and `light`. With Marketplace, use its dropdown; otherwise:
 
 ```bash
 spicetify config color_scheme graphite
