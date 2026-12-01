@@ -18,6 +18,7 @@ $ErrorActionPreference = "Stop"
 $taskName = "Glass auto-repair"
 $home_ = Join-Path $env:APPDATA "spicetify"
 $installed = Join-Path $home_ "glass-auto-repair.ps1"
+$launcher = Join-Path $home_ "glass-auto-repair.vbs"
 $log = Join-Path $env:LOCALAPPDATA "spicetify-glass-auto-repair.log"
 
 function Write-Log([string]$msg) {
@@ -31,7 +32,7 @@ function Write-Log([string]$msg) {
 
 if ($Disable) {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-    Remove-Item $installed -Force -ErrorAction SilentlyContinue
+    Remove-Item $installed, $launcher -Force -ErrorAction SilentlyContinue
     Write-Host "Auto-repair is off."
     return
 }
@@ -40,7 +41,16 @@ if ($Enable) {
     # Run from a stable copy so the task keeps working if this folder is moved or deleted.
     New-Item -ItemType Directory -Force $home_ | Out-Null
     Copy-Item $PSCommandPath $installed -Force
-    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$installed`""
+    # powershell.exe -WindowStyle Hidden still flashes a console before hiding it. wscript has no console
+    # and starts PowerShell with its window already hidden. It waits, so the task gets the exit code and
+    # sees the repair as still running.
+    $vbs = @'
+folder = CreateObject("Scripting.FileSystemObject").GetParentFolderName(WScript.ScriptFullName)
+cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File """ & folder & "\glass-auto-repair.ps1"""
+WScript.Quit CreateObject("WScript.Shell").Run(cmd, 0, True)
+'@
+    Set-Content -Path $launcher -Value $vbs -Encoding ASCII
+    $action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "//B //Nologo `"$launcher`""
     $triggers = @(
         (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME),
         (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 6))
