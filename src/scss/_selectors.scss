@@ -20,6 +20,10 @@ $now-playing-bar: ".Root > div:first-child > div:has(> [data-testid='now-playing
 $now-playing:     "[data-testid='now-playing-bar']";
 // Play/pause in the player bar; its first child is the filled circle behind the icon.
 $play-pause:      "[data-testid='now-playing-bar'] [data-testid='control-button-playpause']";
+// "Now playing" bars beside the current row (track lists, Home shortcuts): green images, animated while
+// playing and static while paused.
+$equaliser-animated: "img[src$='equaliser-animated-green.gif']";
+$equaliser-static: "img[src$='equaliser-green.svg']";
 $skip-buttons:    "[data-testid='now-playing-bar'] :is([data-testid='control-button-skip-back'], [data-testid='control-button-skip-forward'])";
 // Spotify 1.3.12 adds a redesigned bar inside the aside, behind a feature flag (not on every account). It
 // paints its own --background-base fill, tinted from the cover art, over the glass.
