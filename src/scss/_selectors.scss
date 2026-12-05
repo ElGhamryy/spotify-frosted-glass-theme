@@ -18,12 +18,20 @@ $main-view-covered: "#main-view[inert]";
 $right-sidebar:   "#main-view + div > div:first-child";
 $now-playing-bar: ".Root > div:first-child > div:has(> [data-testid='now-playing-bar'])";
 $now-playing:     "[data-testid='now-playing-bar']";
+// Play/pause in the player bar; its first child is the filled circle behind the icon.
+$play-pause:      "[data-testid='now-playing-bar'] [data-testid='control-button-playpause']";
+$skip-buttons:    "[data-testid='now-playing-bar'] :is([data-testid='control-button-skip-back'], [data-testid='control-button-skip-forward'])";
+// Spotify 1.3.12 adds a redesigned bar inside the aside, behind a feature flag (not on every account). It
+// paints its own --background-base fill, tinted from the cover art, over the glass.
+$now-playing-next: "[data-testid='desktop-next-now-playing-bar']";
 
 // Top bar inside the main view
 $top-bar-bg:      "[data-testid='topbar'] > div:first-child";
 
 // Global nav pieces: everything after the skip link and the history arrows is a pill.
 $search-input:    "#global-nav-bar form[role='search'] input";
+// The Ctrl+L hint: the span holding the <kbd> key caps.
+$search-shortcut: ".main-globalNav-searchInputTextWrapper > span:has(> kbd)";
 $nav-icon-button: "#global-nav-bar > :nth-child(n+3) button";
 
 // Overlays
@@ -56,6 +64,11 @@ $track-row:       "#main-view [role='grid'] [role='row'][aria-rowindex]";
 // 1.3.11 has a semantic class again; the old structural selector matched an unrelated grid first.
 $track-header:    ".main-trackList-trackListHeader";
 $card:            "[data-encore-id='card']";
+// Text buttons without a frame ("Open queue", "Show all" in panels). Encore's class prefix changes between
+// releases, hence the partial match; icon-only ones are left out.
+$text-button:     "[class*='button--tertiary']:not([class*='icon-only'])";
+// Heart badge on the "You liked" avatar of an artist page (the avatar's last child).
+$liked-badge:     "[data-testid='saved-tracks-avatar'] > div:last-child";
 $scroll-handle:   ".os-scrollbar-handle";
 // Carousel shelves (Home, search) fade their right edge to near-black with a ::after gradient.
 $shelf-edge-fade: ".search-searchCategory-contentArea::after";
@@ -93,9 +106,7 @@ $vibrant-panels: (
   $library,
   $main-view,
   $right-sidebar,
-  $now-playing,
-  $nav-icon-button,
-  $search-input
+  $now-playing
 );
 
 // Surfaces that must exist for the theme to be working; src/ts/health.ts warns if one is missing.

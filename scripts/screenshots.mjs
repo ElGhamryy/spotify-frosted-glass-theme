@@ -130,14 +130,21 @@ async function shot(name, { park = true } = {}) {
 }
 
 // ---- Library ----
-const CHIP = "#Desktop_LeftSidebar_Id [data-encore-id='chip'][aria-label='Albums']";
+// Filter chips. While one is on, Spotify hides the others; clicking the active one turns it off.
+const CHIP = (label) => `#Desktop_LeftSidebar_Id [data-encore-id='chip'][aria-label="${label}"]`;
+const ACTIVE_CHIP = "#Desktop_LeftSidebar_Id [data-encore-id='chip'][aria-checked='true']";
 const libraryOpen = () => run(() => !document.querySelector("#Desktop_LeftSidebar_Id button[aria-label='Open Your Library']"));
 const press = (l) => run((l) => document.querySelector(`#Desktop_LeftSidebar_Id button[aria-label="${l}"]`)?.click(), l).then(() => sleep(1200));
-const filterOn = () => run((s) => document.querySelector(s)?.getAttribute("aria-checked") === "true", CHIP);
-async function library({ open, albums }) {
+// The active filter's label (e.g. "Playlists"), or null when none is on.
+const activeFilter = () => run((s) => document.querySelector(s)?.getAttribute("aria-label") ?? null, ACTIVE_CHIP);
+async function library({ open, filter }) {
   if (!(await libraryOpen())) await press("Open Your Library");
-  if ((await filterOn()) !== albums) await click(await centre(CHIP)), await sleep(1200);
-  if ((await filterOn()) !== albums) throw new Error("the library filter did not switch");
+  const now = await activeFilter();
+  if (now !== filter) {
+    if (now) await click(await centre(CHIP(now))), await sleep(1200);
+    if (filter) await click(await centre(CHIP(filter))), await sleep(1200);
+  }
+  if ((await activeFilter()) !== filter) throw new Error("the library filter did not switch");
   if (!open) await press("Collapse Your Library");
 }
 
@@ -155,7 +162,7 @@ const startOpen = await libraryOpen();
 const readFilter = async () => {
   const wasOpen = await libraryOpen();
   if (!wasOpen) await press("Open Your Library");
-  const on = await filterOn();
+  const on = await activeFilter();
   if (!wasOpen) await press("Collapse Your Library");
   return on;
 };
@@ -177,7 +184,7 @@ const want = (n) => !only || only.includes(n);
 let failure = null;
 try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-  await library({ open: false, albums: true });
+  await library({ open: false, filter: "Albums" });
   if (want("before")) {
     // The same page with Glass blocked, then on. colors.css stays: Spotify's own colours go through it.
     await send("Network.enable");
@@ -234,14 +241,14 @@ try {
     await run((ms) => window.Spicetify.Platform.PlayerAPI.seekTo(ms), start.position);
   })());
   await step("pause", run(() => window.Spicetify.Platform.PlayerAPI.pause()));
-  await step("library", library({ open: startOpen, albums: startFilter }));
+  await step("library", library({ open: startOpen, filter: startFilter }));
   await sleep(3000); // Spotify saves the filter a moment later; a reload too soon brings it back
   await step("metrics", send("Emulation.clearDeviceMetricsOverride"));
   await step("page", go("/"));
   await step("reload", send("Page.reload", { ignoreCache: true })); // drops the mask
   await sleep(3000);
   await step("load", appReady());
-  if ((await readFilter()) !== startFilter) await step("library filter", library({ open: startOpen, albums: startFilter }));
+  if ((await readFilter()) !== startFilter) await step("library filter", library({ open: startOpen, filter: startFilter }));
   await sleep(2000);
   const end = await player();
   const endFilter = await readFilter();

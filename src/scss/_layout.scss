@@ -55,6 +55,57 @@ body {
 #{$now-playing} {
   @include glass-panel(regular, lg);
   overflow: visible; // keep tooltips and the volume slider from being clipped
+  // Tinted with the cover's colour (backdrop.ts) instead of the scheme colour, crossfading on track change.
+  background-image: var(--glass-sheen);
+  background-color: rgba(var(--glass-accent-rgb), calc(0.55 * var(--glass-opacity-scale)));
+  transition: background-color var(--glass-slow) var(--glass-ease);
+}
+
+#{$now-playing-next} {
+  @include clear;
+}
+
+// Play/pause as a bare icon like the controls beside it, a size up because it is the main one.
+// Paused or stopped it takes the colour of the controls beside it (skip, repeat, shuffle when off); while
+// something plays, the cover's accent (html.glass-playing, set by backdrop.ts).
+#{$play-pause} > span {
+  background-color: transparent !important;
+  color: var(--spice-subtext) !important;
+  transition:
+    transform var(--glass-fast) var(--glass-ease),
+    color var(--glass-base) var(--glass-ease);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+#{$play-pause}:hover > span {
+  transform: scale(1.08);
+  color: var(--spice-text) !important;
+}
+
+.glass-playing #{$play-pause} > span {
+  color: rgb(var(--glass-accent-fg-rgb)) !important;
+}
+
+// Previous and next follow the same rule as play/pause.
+#{$skip-buttons} {
+  transition: color var(--glass-base) var(--glass-ease);
+}
+
+.glass-playing #{$skip-buttons} {
+  color: rgb(var(--glass-accent-fg-rgb)) !important;
+
+  &:hover {
+    color: var(--spice-text) !important;
+  }
+}
+
+// Progress and volume fills in the accent (Spotify paints them white, and in its accent only on hover).
+#{$now-playing} .x-progressBar-fillColor {
+  background-color: rgb(var(--glass-accent-fg-rgb)) !important;
 }
 
 // Sticky bars (top bar, pinned track-list header) sit over scrolling rows. Backdrop blur does not
@@ -64,7 +115,7 @@ body {
 // compositor setup, so they use a mostly opaque tint. Spotify fades the top bar background in
 // with scroll; sticky.ts marks the track-list header as .glass-stuck once it is pinned.
 #{$top-bar-bg} {
-  background: rgba(var(--glass-tint-rgb), 0.96) !important;
+  background: var(--glass-bar-fill) !important;
   border: 0;
 }
 
@@ -73,6 +124,6 @@ body {
   border-bottom: 1px solid rgba(var(--glass-edge-rgb), 0.12);
 
   &.glass-stuck {
-    background: rgba(var(--glass-tint-rgb), 0.96) !important;
+    background: var(--glass-bar-fill) !important;
   }
 }

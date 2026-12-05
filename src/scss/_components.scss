@@ -1,20 +1,49 @@
 @use "selectors" as *;
 @use "mixins" as *;
 
-// ---- Global nav (history buttons, search, profile) ----
-// Spotify's button and input rules set background-color with higher specificity, so the
-// translucent fill needs !important to win. The sheen and rim come from the glass mixin.
+// ---- Global nav (home, search, profile) ----
+// Icons stand on their own, with no circle behind them even on hover: Spotify already brightens the icon
+// itself. The search field is a flat pill (no rim or sheen). Spotify's button and input rules set
+// background-color with higher specificity, hence !important.
 #{$nav-icon-button},
+#{$nav-icon-button}:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 #{$search-input},
-#{$search-input}:hover,
-#{$search-input}:focus {
-  @include glass(thin, pill, false, false);
-  background-color: var(--glass-fill-thin) !important;
+#{$search-input}:hover {
+  background-color: var(--glass-hover) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: var(--glass-radius-pill);
   transition: background-color var(--glass-fast) var(--glass-ease);
 }
 
 #{$search-input}:focus {
-  background-color: var(--glass-fill-regular) !important;
+  background-color: var(--glass-press) !important;
+}
+
+// The Ctrl+L shortcut hint Spotify shows on hover: its key caps are solid dark boxes over the glass, and the
+// shortcut still works without it.
+#{$search-shortcut} {
+  display: none !important;
+}
+
+// Text buttons: Spotify gives them a round pill fill on hover; like its "Show all" links they only brighten
+// and underline instead.
+#{$text-button}:hover {
+  background-color: transparent !important;
+  color: var(--spice-text) !important;
+  text-decoration: underline;
+}
+
+// Artist page, "You liked": Spotify rings the heart badge with a border in its page colour so it looks cut
+// out of a solid page. On glass that border shows as a dark ring, so the badge is just the heart.
+#{$liked-badge} {
+  background: transparent !important;
+  border: 0 !important;
 }
 
 // ---- Spotify's surface colours ----
@@ -114,10 +143,13 @@
   backdrop-filter: none;
 }
 
+// Tooltips: menu glass, but lighter so the blurred backdrop shows through a box this small, and without the
+// top highlight and sheen, which on a one-line box read as a stray border along its top edge.
 #{$tooltip} {
-  @include glass(thick, sm);
-  // Small text over anything: a denser tint than menus.
-  background: var(--glass-sheen), rgba(var(--glass-tint-rgb), 0.8);
+  @include glass(thick, md);
+  --generic-tooltip-background-color: transparent;
+  background: rgba(var(--glass-tint-rgb), calc(0.42 * var(--glass-opacity-scale)));
+  box-shadow: var(--glass-shadow);
 }
 
 #{$sort-view-box} {
@@ -138,7 +170,7 @@
 // sticky-bar tint the top bar uses, with the panel's corners and without the drop shadow, which stuck out
 // past the panel's edge. !important beats the animation's shadow.
 #{$npv-header} {
-  --background-base: rgba(var(--glass-tint-rgb), 0.96);
+  --background-base: var(--glass-bar-fill);
   box-shadow: none !important;
   border-radius: var(--glass-radius-lg) var(--glass-radius-lg) 0 0;
 }
@@ -233,7 +265,7 @@
     background-color: transparent;
   }
   to {
-    background-color: rgba(var(--glass-tint-rgb), 0.96);
+    background-color: var(--glass-bar-fill);
   }
 }
 

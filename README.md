@@ -1,11 +1,22 @@
 # Glass for Spicetify
 
 A frosted-glass theme for the Spotify desktop app, built on [Spicetify](https://spicetify.app/) and inspired by Apple's translucent materials:
-floating rounded panels, soft edge highlights, and an album-art backdrop that crossfades on every track.
+floating glass panels over a blurred copy of the album art, with the whole interface taking its accent colour from whatever is playing.
 
-Written in SCSS and TypeScript. Tested on Windows with desktop Spotify 1.3.3 to 1.3.11 and Spicetify 2.45.3 to 2.46.7; 1.3.11 is verified with the live audit described below.
+Written in SCSS and TypeScript. Tested on Windows with desktop Spotify 1.3.3 to 1.3.12 and Spicetify 2.45.3 to 2.46.7; 1.3.12 is verified with the live audit described below.
 
 ![Glass on an album page: the album art blurred behind floating glass panels](docs/images/dune.webp)
+
+## Features
+
+- **Album-art backdrop.** The cover of the current track, blurred and saturated, fills the window behind the panels and crossfades on every song change.
+- **Accent colours from the cover.** Each track's art sets the accent for the whole app: play, pause, previous and next, the saved checkmark, shuffle and repeat when on, the progress and volume bars, the big play buttons, toggles and links. A deep shade of the same colour tints the player bar, the top bar and pinned headers while you scroll. While nothing plays, the controls return to a neutral colour; greyscale covers keep the scheme's own accent.
+- **Glass everywhere.** Library, main view, now-playing panel and player bar float as separate glass panels. Menus, submenus, dialogs, popovers and tooltips use a thicker glass with live blur.
+- **Minimal chrome.** Top-bar icons (home, search, notifications, friends) stand on their own without circles behind them. Play and pause is a plain icon like the controls beside it. Text buttons such as "Show all" underline on hover instead of growing a pill. Corners match Spotify's own proportions.
+- **Fast.** The panels show a pre-blurred copy of the backdrop instead of a live blur, so scrolling costs about the same as stock Spotify (see [Performance](#performance)).
+- **Settings.** A button in the top bar turns the backdrop on or off and sets menu blur and panel opacity.
+- **Three colour schemes:** `dark` (default), `graphite` and `light`.
+- **Keeps working after Spotify updates.** An optional auto-repair re-applies the theme when Spotify updates itself (Windows; see [Staying working after Spotify updates](#staying-working-after-spotify-updates)).
 
 ## Before and after
 
@@ -17,13 +28,13 @@ Same page, same colour scheme, with the theme switched off and on.
 
 ## Gallery
 
-Every track brings its own backdrop. Captured live, while playing.
+Every track brings its own backdrop and accent: the play button, checkmarks, progress bar and player bar all take the cover's colour. Captured live, while playing.
 
 ![Cyberpunk: Edgerunners, its green and violet cover blurred behind the glass panels](docs/images/cyberpunk.webp)
 
 | | |
 |---|---|
-| ![SILO: Season 2, a teal and amber backdrop](docs/images/silo.webp) | ![Hades II, a deep blue and green backdrop](docs/images/hades.webp) |
+| ![SILO: Season 2, a teal and amber backdrop with amber accents](docs/images/silo.webp) | ![Hades II, a deep blue and green backdrop with blue accents](docs/images/hades.webp) |
 
 Menus use a thicker material with live blur; submenus share it, one shade darker:
 
@@ -156,6 +167,8 @@ then delete `%APPDATA%\spicetify` and `%LOCALAPPDATA%\spicetify`.
   2. Re-patch. If Spicetify says the Spotify version and backup are mismatched, `spicetify backup apply` takes a fresh backup of the new version and applies; otherwise use `spicetify restore backup apply`.
   3. If the panels are plain and unstyled, Spotify renamed the elements the theme targets. Open an issue with your Spotify version; the fix is in `src/scss/_selectors.scss`, the only place selectors are defined.
 - **Spotify dialogs do not appear, or Discord "Listen along" / Jams do not work.** Versions before November 2026 raised the app above dialogs that have no z-index of their own, which could leave a prompt covered. Update the theme. This is a likely cause of the Listen along problem, not a confirmed one: if it persists, please open an issue.
+- **Spicetify says "Reinstall Spotify and try again" (or "cannot be backed up at this state").** Spotify's files were patched without a backup of that version. Reinstall Spotify (`winget install Spotify.Spotify --force` with Spotify closed, or the installer from spotify.com), then run `spicetify backup apply`.
+- **Home shows "Something went wrong" on Spotify 1.3.12.** A Spicetify bug with this Spotify version, not the theme: Spicetify's start-up code sometimes loads Home's filter chips too early. Reload Spotify (Ctrl+R); it usually loads on the next try. A Spicetify update should fix it.
 - **`spicetify apply` fails or reports it cannot find Spotify.** You probably have the Microsoft Store version. Uninstall it and install the desktop version.
 - **Spotify is slow.** Make sure `spicetify watch` is not running and that Spotify was not started with a debug port (`--remote-debugging-port`); both add overhead. If it is still slow, open an issue with your Spotify version and the page you were on.
 - **The minimize, maximize and close buttons look darker than the rest of the top bar.** Windows draws those buttons, so the theme cannot style them. The Fluent theme documents a `--transparent-window-controls` Spotify launch flag for this. It is untested with Glass.

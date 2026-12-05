@@ -30,6 +30,16 @@ function Write-Log([string]$msg) {
     }
 }
 
+# Reads the [Backup] version from Spicetify's config ($config, set below): the Spotify version plus a
+# build hash, e.g. "1.3.3.264.gdaf3b824".
+function Get-BackupVersion {
+    $inBackup = $false
+    foreach ($line in Get-Content $config) {
+        if ($line -match '^\[(.+)\]') { $inBackup = ($Matches[1] -eq "Backup"); continue }
+        if ($inBackup -and $line -match '^\s*version\s*=\s*(\S+)') { return $Matches[1] }
+    }
+}
+
 if ($Disable) {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item $installed, $launcher -Force -ErrorAction SilentlyContinue
@@ -70,14 +80,8 @@ $exe = Join-Path $spotifyDir "Spotify.exe"
 if (-not (Test-Path $exe)) { Write-Log "Spotify not found at $exe; nothing to do."; return }
 
 $spotifyVersion = (Get-Item $exe).VersionInfo.ProductVersion
-# [Backup] version looks like "1.3.3.264.gdaf3b824": the Spotify version plus a build hash.
-$inBackup = $false
-$backupVersion = $null
-foreach ($line in Get-Content $config) {
-    if ($line -match '^\[(.+)\]') { $inBackup = ($Matches[1] -eq "Backup"); continue }
-    if ($inBackup -and $line -match '^\s*version\s*=\s*(\S+)') { $backupVersion = $Matches[1]; break }
-}
 
+$backupVersion = Get-BackupVersion
 $mismatch = (-not $backupVersion) -or (-not $backupVersion.StartsWith($spotifyVersion))
 $css = Join-Path $spotifyDir "Apps\xpui\user.css"
 $patchMissing = -not ((Test-Path $css) -and ((Get-Item $css).Length -gt 0))
@@ -93,8 +97,13 @@ Write-Log "Repairing: $why."
 function Invoke-Spicetify([string[]]$arguments, [int]$seconds) {
     $out = Join-Path $env:TEMP "glass-auto-repair-out.txt"
     $p = Start-Process spicetify -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $out
+    # Without touching Handle now, Windows PowerShell 5.1 loses the exit code and ExitCode reads as empty.
+    $null = $p.Handle
     if (-not $p.WaitForExit($seconds * 1000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Write-Log "spicetify $($arguments -join ' ') still running after ${seconds}s; moved on." }
     elseif ($p.ExitCode -ne 0) { Write-Log "spicetify $($arguments -join ' ') exited with $($p.ExitCode)." }
+    # Spicetify reports some failures (e.g. "Reinstall Spotify") with exit code 0, so log what it said.
+    $said = (Get-Content $out -ErrorAction SilentlyContinue) -replace '\x1b\[[0-9;]*m', '' | Where-Object { $_ -match '\b(error|fatal|warning)\b|Reinstall' } | Select-Object -First 3
+    foreach ($s in $said) { Write-Log "  spicetify: $($s.Trim())" }
 }
 
 if ($mismatch) {
@@ -107,5 +116,9 @@ if ($mismatch) {
     Invoke-Spicetify @("apply") 180
 }
 
-if ((Test-Path $css) -and ((Get-Item $css).Length -gt 0)) { Write-Log "Done: the theme is applied." }
-else { Write-Log "Finished, but the theme still is not applied. Run 'spicetify backup apply' by hand and check its output." }
+$backupNow = Get-BackupVersion
+if ($backupNow -and $backupNow.StartsWith($spotifyVersion) -and (Test-Path $css) -and ((Get-Item $css).Length -gt 0)) { Write-Log "Done: the theme is applied." }
+elseif (-not (Test-Path (Join-Path $spotifyDir "Apps\xpui.spa")) -and -not ($backupNow -and $backupNow.StartsWith($spotifyVersion))) {
+    Write-Log "Failed: Spotify's files are already modified but Spicetify has no backup of this version. Reinstall Spotify from spotify.com/download, then run 'spicetify backup apply'."
+}
+else { Write-Log "Failed: the theme still is not applied (backup is $backupNow). Run 'spicetify backup apply' by hand and check its output." }

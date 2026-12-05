@@ -2,6 +2,7 @@
 // Extend as modules are added, or swap for the official globals.d.ts from spicetify/cli.
 interface SpicetifyPlayer {
   data?: { item?: { metadata?: Record<string, string> } };
+  isPlaying?(): boolean;
   addEventListener(type: "songchange" | "onprogress" | "onplaypause", cb: (e?: unknown) => void): void;
 }
 

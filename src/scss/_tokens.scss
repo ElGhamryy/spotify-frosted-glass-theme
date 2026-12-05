@@ -13,10 +13,12 @@ $materials: (
   "thick":   (blur: 44px, fill: 0.62),  // menus, popovers, modals
 );
 
+// Close to Spotify's own shapes (8px panels, 4px rows and menus): rounder corners than that made the
+// panels look inflated next to Spotify's square-ish covers and controls.
 $radii: (
-  "sm": 8px,
-  "md": 12px,
-  "lg": 16px,
+  "sm": 4px,
+  "md": 6px,
+  "lg": 8px,
   "pill": 999px,
 );
 
@@ -25,6 +27,12 @@ $radii: (
   --glass-tint-rgb: var(--spice-rgb-main, 18, 20, 31);
   --glass-edge-rgb: 255, 255, 255;
   --glass-shadow-rgb: 0, 0, 0;
+  // Colour of the current cover, set by backdrop.ts; the scheme colour until a cover has loaded.
+  --glass-accent-rgb: var(--glass-tint-rgb);
+  // Its bright counterpart for icons and fills; the scheme's button colour until a cover has loaded.
+  --glass-accent-fg-rgb: var(--spice-rgb-button-active, 169, 184, 255);
+  // Sticky bars (top bar, pinned headers) sit over scrolling content, so they are nearly opaque.
+  --glass-bar-fill: rgba(var(--glass-accent-rgb), 0.96);
 
   // Materials
   @each $name, $m in $materials {
